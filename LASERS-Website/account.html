@@ -1,0 +1,288 @@
+﻿<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mein Konto - LASERS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --red:#8f0505; }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:#000;color:#fff;font-family:Montserrat,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    .wrap{max-width:1180px;margin:0 auto;padding:28px clamp(16px,4vw,48px) 64px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+    .brand{font-weight:900;letter-spacing:.18em;text-transform:uppercase;font-size:clamp(16px,1.3vw,20px)}
+    h1{margin:0;font-size:clamp(28px,4.2vw,60px);text-transform:uppercase;letter-spacing:.02em;line-height:1.02}
+    .sub{margin:10px 0 0;color:rgba(255,255,255,.84);font-size:clamp(13px,1vw,16px)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;padding:11px 18px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px;cursor:pointer}
+    .btn.secondary{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22)}
+    .panel{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:20px}
+    .auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .field{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+    label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    input{background:#0f0f0f;border:1px solid rgba(255,255,255,.2);border-radius:12px;color:#fff;padding:12px 12px;font:inherit}
+    .status{margin-top:8px;color:rgba(255,255,255,.85);min-height:20px;font-size:13px}
+    .dashboard{display:none;gap:18px}
+    .dashboard.is-visible{display:grid;grid-template-columns:1.3fr .7fr}
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+    .stat{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px}
+    .stat-label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+    .stat-value{font-weight:900;font-size:clamp(20px,2.1vw,30px);margin-top:6px}
+    .orders{display:flex;flex-direction:column;gap:10px}
+    .order-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .order-id{font-weight:700;letter-spacing:.06em}
+    .order-meta{font-size:13px;color:rgba(255,255,255,.84)}
+    .order-price{font-weight:900}
+    .empty{padding:16px;border-radius:12px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.22);color:rgba(255,255,255,.78)}
+    .profile-list{display:grid;gap:8px}
+    .profile-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+    .profile-row:last-child{border-bottom:0}
+    .profile-label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+    .profile-value{font-weight:700}
+    @media (max-width:960px){
+      .auth-grid{grid-template-columns:1fr}
+      .dashboard.is-visible{grid-template-columns:1fr}
+      .stats{grid-template-columns:1fr 1fr}
+    }
+    @media (max-width:620px){
+      .stats{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="brand">LASERS</div>
+        <h1>Mein Konto</h1>
+        <p class="sub">Registriere dich oder melde dich an, um dein Profil und deine Bestellübersicht zu sehen.</p>
+      </div>
+      <a class="btn secondary" href="index.html#home-section">Zurück zur Startseite</a>
+    </div>
+
+    <section id="auth-shell" class="panel">
+      <div class="auth-grid">
+        <form id="register-form" class="panel" autocomplete="on">
+          <h2>Konto erstellen</h2>
+          <div class="field">
+            <label for="register-first-name">Vorname</label>
+            <input id="register-first-name" name="firstName" required>
+          </div>
+          <div class="field">
+            <label for="register-last-name">Nachname</label>
+            <input id="register-last-name" name="lastName" required>
+          </div>
+          <div class="field">
+            <label for="register-email">E-Mail</label>
+            <input id="register-email" name="email" type="email" required>
+          </div>
+          <div class="field">
+            <label for="register-password">Passwort</label>
+            <input id="register-password" name="password" type="password" minlength="8" required>
+          </div>
+          <button class="btn" type="submit">Registrieren</button>
+          <div class="status" id="register-status"></div>
+        </form>
+
+        <form id="login-form" class="panel" autocomplete="on">
+          <h2>Anmelden</h2>
+          <div class="field">
+            <label for="login-email">E-Mail</label>
+            <input id="login-email" name="email" type="email" required>
+          </div>
+          <div class="field">
+            <label for="login-password">Passwort</label>
+            <input id="login-password" name="password" type="password" required>
+          </div>
+          <button class="btn" type="submit">Login</button>
+          <div class="status" id="login-status"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="dashboard" class="dashboard">
+      <div class="panel">
+        <div class="top" style="margin-bottom:14px">
+          <h2 style="margin:0">Bestellübersicht</h2>
+          <a class="btn" href="https://lasers-cheer.com/pages/shop" target="_blank" rel="noopener noreferrer">Zum Shop</a>
+        </div>
+        <div class="stats">
+          <article class="stat">
+            <div class="stat-label">Bestellungen gesamt</div>
+            <div class="stat-value" id="stat-orders">0</div>
+          </article>
+          <article class="stat">
+            <div class="stat-label">Offene Bestellungen</div>
+            <div class="stat-value" id="stat-open">0</div>
+          </article>
+          <article class="stat">
+            <div class="stat-label">Gesamtumsatz</div>
+            <div class="stat-value" id="stat-total">0,00 €</div>
+          </article>
+        </div>
+        <div class="orders" id="orders-list"></div>
+      </div>
+
+      <aside class="panel">
+        <h2 style="margin-top:0">Profil</h2>
+        <div class="profile-list" id="profile-list"></div>
+        <button id="logout-btn" class="btn secondary" style="margin-top:18px">Logout</button>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    const authShell = document.getElementById('auth-shell');
+    const dashboard = document.getElementById('dashboard');
+    const registerForm = document.getElementById('register-form');
+    const loginForm = document.getElementById('login-form');
+    const registerStatus = document.getElementById('register-status');
+    const loginStatus = document.getElementById('login-status');
+    const ordersList = document.getElementById('orders-list');
+    const profileList = document.getElementById('profile-list');
+    const statOrders = document.getElementById('stat-orders');
+    const statOpen = document.getElementById('stat-open');
+    const statTotal = document.getElementById('stat-total');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    function setAuthVisible(isVisible) {
+      authShell.style.display = isVisible ? 'block' : 'none';
+      dashboard.classList.toggle('is-visible', !isVisible);
+    }
+
+    function euro(value) {
+      return Number(value || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+    }
+
+    function renderOrders(orders) {
+      const safeOrders = Array.isArray(orders) ? orders : [];
+      statOrders.textContent = String(safeOrders.length);
+      const open = safeOrders.filter((o) => String(o.status || '').toLowerCase() !== 'abgeschlossen').length;
+      statOpen.textContent = String(open);
+      const total = safeOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+      statTotal.textContent = euro(total);
+
+      if (!safeOrders.length) {
+        ordersList.innerHTML = '<div class="empty">Noch keine Bestellungen vorhanden.</div>';
+        return;
+      }
+
+      ordersList.innerHTML = safeOrders.map((order) => {
+        const date = order.createdAt ? new Date(order.createdAt).toLocaleDateString('de-DE') : '-';
+        return `
+          <article class="order-card">
+            <div>
+              <div class="order-id">Bestellung ${order.id || '-'}</div>
+              <div class="order-meta">${date} · ${order.status || 'Offen'}</div>
+            </div>
+            <div class="order-price">${euro(order.total || 0)}</div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderProfile(user) {
+      profileList.innerHTML = `
+        <div class="profile-row"><div class="profile-label">Name</div><div class="profile-value">${user.firstName} ${user.lastName}</div></div>
+        <div class="profile-row"><div class="profile-label">E-Mail</div><div class="profile-value">${user.email}</div></div>
+        <div class="profile-row"><div class="profile-label">Mitglied seit</div><div class="profile-value">${new Date(user.createdAt).toLocaleDateString('de-DE')}</div></div>
+      `;
+    }
+
+    async function fetchJson(url, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || 'Aktion fehlgeschlagen.');
+      }
+      return data;
+    }
+
+    async function loadSession() {
+      try {
+        const me = await fetchJson('/api/auth/me');
+        setAuthVisible(false);
+        renderProfile(me.user);
+        const ordersResponse = await fetchJson('/api/auth/orders');
+        renderOrders(ordersResponse.orders || []);
+      } catch (err) {
+        setAuthVisible(true);
+      }
+    }
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      registerStatus.textContent = 'Registriere...';
+      loginStatus.textContent = '';
+      const payload = {
+        firstName: registerForm.firstName.value.trim(),
+        lastName: registerForm.lastName.value.trim(),
+        email: registerForm.email.value.trim(),
+        password: registerForm.password.value
+      };
+      try {
+        const response = await fetchJson('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        registerStatus.textContent = 'Konto erstellt. Du bist jetzt eingeloggt.';
+        renderProfile(response.user);
+        renderOrders(response.user.orders || []);
+        setAuthVisible(false);
+      } catch (err) {
+        registerStatus.textContent = err.message;
+      }
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginStatus.textContent = 'Anmeldung läuft...';
+      registerStatus.textContent = '';
+      const payload = {
+        email: loginForm.email.value.trim(),
+        password: loginForm.password.value
+      };
+      try {
+        const response = await fetchJson('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        loginStatus.textContent = 'Erfolgreich eingeloggt.';
+        renderProfile(response.user);
+        const ordersResponse = await fetchJson('/api/auth/orders');
+        renderOrders(ordersResponse.orders || []);
+        setAuthVisible(false);
+      } catch (err) {
+        loginStatus.textContent = err.message;
+      }
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      try {
+        await fetchJson('/api/auth/logout', { method: 'POST' });
+      } catch (err) {
+        // ignore
+      }
+      setAuthVisible(true);
+      ordersList.innerHTML = '';
+      profileList.innerHTML = '';
+      statOrders.textContent = '0';
+      statOpen.textContent = '0';
+      statTotal.textContent = '0,00 €';
+      registerStatus.textContent = '';
+      loginStatus.textContent = '';
+    });
+
+    loadSession();
+  </script>
+</body>
+</html>
+
+
+

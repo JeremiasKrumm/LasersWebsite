@@ -1,0 +1,1651 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LASERS â€” Hero</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --gap:0em;
+      --header-offset:0px;
+      --logo-w:0px;
+      --logo-h:0px;
+      --header-height:0px;
+      --nav-x:0px;
+      --nav-y:0px;
+      --nav-opacity:0;
+      --row-h:calc(100vh / 7.5);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:#fff;color:#000;font-family:Montserrat,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    .hero{position:relative;height:100vh;width:100%;overflow:hidden}
+
+    .col{
+      position:absolute;top:0;bottom:0;
+      display:grid;
+      grid-template-rows:repeat(7, 1fr);
+      align-items:center;
+      justify-items:start;
+      line-height:1;
+      white-space:nowrap;
+      padding:0;
+      transition: transform 1.2s cubic-bezier(.4,0,.2,1);
+    }
+    .col.float-left {
+      transform: translateX(var(--float-left-x, 0px));
+    }
+    .col.float-right {
+      transform: translateX(var(--float-right-x, 0px));
+    }
+
+    .left{left:22vw;top:0;align-items:center;justify-items:start}
+    .right{right:22vw;top:0;bottom:0;align-items:center;justify-items:end;text-align:right;}
+
+    .line{
+      font-weight:900;letter-spacing:-0.02em;color:#000;
+      opacity:0;
+      transform:scale(1);
+      transition:opacity 0.5s cubic-bezier(.4,0,.2,1);
+    }
+    .line.visible {
+      opacity:1;
+    }
+    .line.grow {
+      transition:transform 2.5s cubic-bezier(.4,0,.2,1);
+      transform:translateY(0) scale(50);
+    }
+    #reveal-bg{
+      position:fixed;
+      top:var(--header-offset);left:0;width:100vw;height:calc(100vh - var(--header-offset));
+      background:url('Block Grip.jpg') center/cover no-repeat;
+      z-index:9998;
+      pointer-events:none;
+      opacity:0;
+      visibility:hidden;
+      transition:opacity 0.7s cubic-bezier(.4,0,.2,1);
+    }
+    #reveal-fade{
+      position:fixed;
+      left:0;
+      bottom:0;
+      width:100vw;
+      height:0px;
+      background:linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 60%, rgba(0,0,0,0) 100%);
+      z-index:9999;
+      pointer-events:none;
+      opacity:0;
+    }
+    #fade-copy{
+      position:fixed;
+      left:0;
+      top:var(--header-height);
+      height:calc(100vh - var(--header-height));
+      width:50vw;
+      padding:0 clamp(16px,4vw,64px);
+      color:#fff;
+      font-weight:700;
+      letter-spacing:0.02em;
+      text-transform:uppercase;
+      font-size:clamp(18px,3.2vw,48px);
+      line-height:1.05;
+      z-index:10000;
+      pointer-events:none;
+      opacity:0;
+      transform:translateY(0);
+      transition:opacity 0.2s linear;
+      text-align:center;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    #fade-pdf{
+      position:fixed;
+      left:62.5vw;
+      top:var(--header-height);
+      width:25vw;
+      margin:0;
+      padding:clamp(14px,2.2vh,20px) clamp(22px,3.6vw,36px);
+      border-radius:16px;
+      background:#8f0505;
+      color:#fff;
+      font-weight:700;
+      letter-spacing:0.06em;
+      text-transform:uppercase;
+      font-size:clamp(14px,1.6vw,20px);
+      box-shadow:0 18px 40px rgba(0,0,0,0.45);
+      z-index:10000;
+      opacity:0;
+      transform:translateY(0);
+      pointer-events:none;
+      text-decoration:none;
+      transition:opacity 0.2s linear, transform 0.2s linear;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    #fade-pdf:hover{
+      transform:translateY(-2px) scale(1.3);
+    }
+    #logo-overlay {
+      position:fixed;
+      top:var(--header-offset);left:0;width:100vw;height:calc(100vh - var(--header-offset));
+      background:#000;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:9999;
+      opacity:0;
+      pointer-events:none;
+      overflow:hidden;
+      transition:
+        opacity 0s linear,
+        height 1.5s cubic-bezier(.4,0,.2,1),
+        background 1.5s cubic-bezier(.4,0,.2,1);
+    }
+    #logo-overlay img {
+      width:100vw;
+      height:100vh;
+      object-fit:cover;
+      display:block;
+      transition: all 1.5s cubic-bezier(.4,0,.2,1);
+    }
+    #site-header{
+      position:fixed;
+      top:var(--header-offset);
+      left:0;
+      width:100%;
+      height:var(--header-height);
+      z-index:10001;
+      pointer-events:none;
+      display:flex;
+      align-items:center;
+    }
+    .header-inner{
+      width:100%;
+      height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:stretch;
+      padding-right:clamp(16px,4vw,64px);
+      padding-left:calc(var(--logo-w) + clamp(12px,2vw,36px));
+    }
+    .header-nav{
+      display:flex;
+      align-items:center;
+      width:100%;
+      justify-content:space-between;
+      transform:translate(var(--nav-x), var(--nav-y));
+      opacity:var(--nav-opacity);
+      transition:opacity 0.2s linear;
+      pointer-events:auto;
+      position:relative;
+    }
+    .header-nav a{
+      color:#fff;
+      text-decoration:none;
+      font-weight:700;
+      letter-spacing:0.18em;
+      text-transform:uppercase;
+      font-size:clamp(14px,1.2vw,20px);
+      position:relative;
+    }
+    .nav-indicator{
+      position:absolute;
+      bottom:-18px;
+      left:0;
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:#fff;
+      transform:translateX(0);
+      transition:transform 0.45s cubic-bezier(.4,0,.2,1), opacity 0.2s linear;
+      opacity:0;
+      pointer-events:none;
+    }
+    .header-nav .icon-btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:36px;
+      height:36px;
+    }
+    .header-nav .icon-group{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .header-nav svg{
+      width:22px;
+      height:22px;
+      stroke:#fff;
+      fill:none;
+      stroke-width:2;
+    }
+
+    /* Remove vertical transforms for flush top alignment */
+    /* .left .line:nth-child(odd){transform:translateY(-6%)} */
+    /* .right .line:nth-child(even){transform:translateY(6%)} */
+    /* Responsive huge typography */
+    .left .line{font-size:clamp(40px, calc(var(--row-h) * 1), 225px)}
+    .right .line{font-size:clamp(40px, calc(var(--row-h) * 1), 225px)}
+
+    /* Ensure exact vertical alignment between left/right counterparts */
+    .left .line:nth-child(odd){transform:translateY(0)}
+    .right .line:nth-child(even){transform:translateY(0)}
+
+    /* removed duplicate .right rule */
+    @media (max-width:720px){
+      :root{--gap:-1.6em}
+      .left{left:12vw}
+      .right{right:12vw}
+      .left .line,.right .line{font-size:clamp(32px, calc(var(--row-h) * 1), 185px)}
+      .header-inner{padding-right:16px;padding-left:calc(var(--logo-w) + 12px)}
+      .header-nav a{font-size:clamp(12px,3.2vw,16px);letter-spacing:0.14em}
+    }
+    .page-section{
+      min-height:100vh;
+      width:100%;
+    }
+    .teams-section{
+      background:#000;
+      color:#fff;
+      padding-top:var(--header-height);
+    }
+    .teams-title{
+      width:100%;
+      text-align:center;
+      padding:clamp(24px,6vh,56px) clamp(16px,4vw,64px) 0;
+      font-weight:700;
+      letter-spacing:0.02em;
+      text-transform:uppercase;
+      font-size:clamp(18px,3.2vw,48px);
+      line-height:1.05;
+    }
+    .teams-row{
+      height:calc(100vh - var(--header-height));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:clamp(16px,4vw,56px);
+      padding:0 clamp(16px,6vw,80px);
+    }
+    .teams-row img{
+      max-width:28vw;
+      max-height:60vh;
+      width:auto;
+      height:auto;
+      display:block;
+      object-fit:contain;
+      border-radius:18px;
+    }
+    .team-card{
+      position:relative;
+      overflow:hidden;
+      border-radius:18px;
+      max-width:28vw;
+      max-height:60vh;
+      width:auto;
+      height:auto;
+      display:block;
+    }
+    .team-card img{
+      width:100%;
+      height:auto;
+      display:block;
+      object-fit:cover;
+      transition:transform 0.35s cubic-bezier(.4,0,.2,1);
+    }
+    .team-card .card-overlay{
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:0;
+      padding:18px 18px 20px;
+      background:linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0));
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      opacity:0;
+      transform:translateY(12px);
+      transition:opacity 0.25s ease, transform 0.25s ease;
+      pointer-events:none;
+    }
+    .team-card .card-title{
+      font-weight:700;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+      font-size:clamp(16px,1.2vw,22px);
+    }
+    .team-card .card-btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:10px 18px;
+      border-radius:999px;
+      background:#8f0505;
+      color:#fff;
+      text-decoration:none;
+      font-weight:700;
+      font-size:clamp(12px,1vw,14px);
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+    }
+    .team-card:hover img{
+      transform:translateY(-12px);
+    }
+    .team-card:hover .card-overlay{
+      opacity:1;
+      transform:translateY(0);
+    }
+    @media (max-width:900px){
+      .teams-row{
+        flex-direction:column;
+        height:auto;
+        min-height:calc(100vh - var(--header-height));
+        padding:clamp(24px,5vh,48px) clamp(16px,6vw,80px);
+      }
+      .teams-row img{
+        max-width:min(78vw,420px);
+        max-height:30vh;
+      }
+    }
+    .shop-section{
+      background:#000;
+      color:#fff;
+      padding:clamp(28px,5vh,56px) clamp(16px,6vw,80px) clamp(36px,7vh,72px);
+    }
+    .shop-title{
+      margin:0 0 clamp(20px,3vh,36px);
+      text-align:center;
+      font-weight:700;
+      letter-spacing:0.02em;
+      text-transform:uppercase;
+      font-size:clamp(18px,3.2vw,48px);
+      line-height:1.05;
+    }
+    .shop-grid{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(220px, 1fr));
+      grid-template-areas:
+        ". p1 ."
+        "p2 c p3"
+        "p4 c p5"
+        ". p6 .";
+      column-gap:clamp(18px,2.6vw,34px);
+      row-gap:clamp(2px,0.8vh,10px);
+      max-width:1080px;
+      margin:0 auto;
+      position:relative;
+      padding:clamp(16px,2.2vw,26px) clamp(14px,2vw,24px) clamp(22px,2.8vw,34px);
+      isolation:isolate;
+    }
+    .shop-grid::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:#8f0505;
+      border-radius:40% 60% 52% 48% / 36% 40% 60% 64%;
+      z-index:0;
+    }
+    .shop-grid .shop-card:nth-child(1){ grid-area:p1; }
+    .shop-grid .shop-card:nth-child(2){ grid-area:p2; }
+    .shop-grid .shop-card:nth-child(3){ grid-area:p3; }
+    .shop-grid .shop-card:nth-child(4){ grid-area:p4; }
+    .shop-grid .shop-card:nth-child(5){ grid-area:p5; }
+    .shop-grid .shop-card:nth-child(6){ grid-area:p6; }
+    .shop-center{
+      grid-area:c;
+      align-self:center;
+      justify-self:center;
+      text-align:center;
+      padding:clamp(14px,2.2vw,26px);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:16px;
+      max-width:340px;
+      z-index:1;
+    }
+    .shop-center-title{
+      margin:0;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:0.03em;
+      line-height:1.15;
+      font-size:clamp(22px,2.1vw,36px);
+    }
+    .shop-center-btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:14px 28px;
+      border-radius:999px;
+      background:#8f0505;
+      color:#fff;
+      text-decoration:none;
+      font-weight:700;
+      font-size:clamp(15px,1.1vw,20px);
+      letter-spacing:0.1em;
+      text-transform:uppercase;
+      border:1px solid rgba(255,255,255,0.25);
+    }
+    .shop-grid .shop-card:nth-child(1){
+      margin-top:0;
+    }
+    .shop-grid .shop-card:nth-child(2),
+    .shop-grid .shop-card:nth-child(3){
+      margin-top:clamp(-96px,-9vw,-64px);
+    }
+    .shop-grid .shop-card:nth-child(6){
+      margin-top:clamp(-118px,-11vw,-80px);
+    }
+    .shop-card{
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      color:#fff;
+      text-decoration:none;
+      width:100%;
+      max-width:300px;
+      margin:0 auto;
+      z-index:1;
+    }
+    .shop-thumb{
+      background:#fff;
+      border-radius:8px;
+      overflow:hidden;
+      aspect-ratio:1 / 1.08;
+      width:84%;
+      max-width:240px;
+      margin:0 auto 6px;
+    }
+    .shop-thumb img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      display:block;
+      transition:transform 0.35s cubic-bezier(.4,0,.2,1);
+    }
+    .shop-overlay{
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:0;
+      padding:18px 18px 20px;
+      background:linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0));
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      opacity:0;
+      transform:translateY(12px);
+      transition:opacity 0.25s ease, transform 0.25s ease;
+      pointer-events:none;
+    }
+    .shop-name{
+      font-weight:700;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+      font-size:clamp(14px,1vw,18px);
+      line-height:1.2;
+    }
+    .shop-desc{
+      margin:0;
+      color:rgba(255,255,255,0.92);
+      font-size:clamp(12px,0.9vw,13px);
+      line-height:1.35;
+    }
+    .shop-meta{
+      font-weight:700;
+      letter-spacing:0.02em;
+      font-size:clamp(12px,0.9vw,13px);
+      color:#fff;
+    }
+    .shop-cta{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:8px 14px;
+      border-radius:999px;
+      background:#8f0505;
+      color:#fff;
+      text-decoration:none;
+      font-weight:700;
+      font-size:clamp(11px,0.9vw,13px);
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+    }
+    .shop-card:hover .shop-thumb img{
+      transform:translateY(-12px);
+    }
+    .shop-card:hover .shop-overlay{
+      opacity:1;
+      transform:translateY(0);
+    }
+    @media (max-width:980px){
+      .shop-grid{
+        grid-template-areas:none;
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+        row-gap:clamp(16px,2vh,24px);
+      }
+      .shop-grid::before{
+        border-radius:28px;
+      }
+      .shop-grid .shop-card:nth-child(4),
+      .shop-grid .shop-card:nth-child(5),
+      .shop-grid .shop-card:nth-child(6),
+      .shop-grid .shop-card:nth-child(1){
+        margin-top:0;
+      }
+      .shop-grid .shop-card:nth-child(2),
+      .shop-grid .shop-card:nth-child(3){
+        margin-top:0;
+      }
+      .shop-center{
+        grid-area:auto;
+        max-width:none;
+        padding:0;
+      }
+    }
+    @media (max-width:680px){
+      .shop-grid{
+        grid-template-columns:1fr;
+      }
+    }
+    .news-section{
+      background:#000;
+      color:#fff;
+      padding:clamp(28px,5vh,56px) clamp(16px,6vw,80px) clamp(36px,7vh,72px);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:calc(100vh - var(--header-height));
+    }
+    .news-layout{
+      width:min(1100px, 100%);
+      display:grid;
+      grid-template-columns:minmax(260px, 360px) 1fr;
+      gap:clamp(24px,4vw,72px);
+      align-items:center;
+    }
+    .news-widget{
+      width:100%;
+      border-radius:24px;
+      background:linear-gradient(145deg, rgba(143,5,5,0.92), rgba(0,0,0,0.94));
+      border:1px solid rgba(255,255,255,0.16);
+      padding:clamp(14px,2vw,22px);
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .news-story-media-wrap{
+      background:#111;
+      border-radius:16px;
+      overflow:hidden;
+      min-height:320px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .news-story-image,
+    .news-story-video{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:none;
+    }
+    .news-story-image.is-visible,
+    .news-story-video.is-visible{
+      display:block;
+    }
+    .news-widget-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .news-story-text{
+      margin:0;
+      color:rgba(255,255,255,0.92);
+      font-size:clamp(12px,0.9vw,14px);
+      line-height:1.35;
+    }
+    .news-story-meta{
+      margin:0;
+      font-size:clamp(12px,0.9vw,14px);
+      color:rgba(255,255,255,0.78);
+      letter-spacing:0.04em;
+      text-transform:uppercase;
+    }
+    .news-story-link{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:max-content;
+      padding:10px 16px;
+      border-radius:999px;
+      background:#8f0505;
+      color:#fff;
+      text-decoration:none;
+      font-weight:700;
+      font-size:clamp(11px,0.9vw,13px);
+      letter-spacing:0.1em;
+      text-transform:uppercase;
+    }
+    .news-copy{
+      max-width:560px;
+    }
+    .news-copy-title{
+      margin:0;
+      text-transform:uppercase;
+      letter-spacing:0.02em;
+      font-weight:700;
+      line-height:1.02;
+      font-size:clamp(28px,4.2vw,72px);
+    }
+    @media (max-width:840px){
+      .news-layout{
+        grid-template-columns:1fr;
+        gap:26px;
+      }
+      .news-story-media-wrap{
+        min-height:260px;
+      }
+      .news-copy{
+        max-width:none;
+        text-align:center;
+      }
+    }
+    .site-footer{
+      background:#000;
+      border-top:1px solid rgba(255,255,255,0.14);
+      padding:clamp(18px,3vh,30px) clamp(16px,6vw,80px);
+    }
+    .footer-inner{
+      max-width:1200px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      flex-wrap:wrap;
+    }
+    .footer-brand{
+      color:#fff;
+      font-weight:700;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+      font-size:clamp(11px,0.9vw,13px);
+      opacity:0.86;
+    }
+    .footer-links{
+      display:flex;
+      align-items:center;
+      gap:clamp(12px,2vw,24px);
+      flex-wrap:wrap;
+    }
+    .footer-links a{
+      color:#fff;
+      text-decoration:none;
+      font-weight:700;
+      letter-spacing:0.08em;
+      text-transform:uppercase;
+      font-size:clamp(11px,0.9vw,13px);
+      opacity:0.95;
+      border-bottom:1px solid transparent;
+      transition:border-color 0.2s ease, color 0.2s ease;
+    }
+    .footer-links a:hover{
+      color:#fff;
+      border-color:#8f0505;
+    }
+  </style>
+</head>
+<body>
+  <div id="home" aria-hidden="true"></div>
+  <main class="hero" role="main" aria-label="LASERS hero">
+    <div class="col left" aria-hidden="true">
+      <div class="line" data-diag="0">&nbsp;</div>
+      <div class="line" data-diag="1">L</div>
+      <div class="line" data-diag="2">LA</div>
+      <div class="line" data-diag="3">LAS</div>
+      <div class="line" data-diag="4">LASE</div>
+      <div class="line" data-diag="5">LASER</div>
+      <div class="line" data-diag="6">LASERS</div>
+    </div>
+
+    <div class="col right" aria-hidden="true">
+      <div class="line" data-diag="6">LASERS</div>
+      <div class="line" data-diag="5">ASERS</div>
+      <div class="line" data-diag="4">SERS</div>
+      <div class="line" data-diag="3">ERS</div>
+      <div class="line" data-diag="2">RS</div>
+      <div class="line" data-diag="1">S</div>
+      <div class="line" data-diag="0">&nbsp;</div>
+    </div>
+  </main>
+  <div id="reveal-bg"></div>
+  <div id="reveal-fade" aria-hidden="true"></div>
+  <div id="fade-copy" aria-hidden="true">
+    Werde ein Teil der LASERS Familie
+  </div>
+  <a id="fade-pdf" href="Mitgliedsvertrag.pdf" target="_blank" rel="noopener noreferrer" aria-label="Zum Vertrag">
+    Zum Vertrag
+  </a>
+  <div id="logo-overlay"><img src="LASERS LOGO.jpg" alt="LASERS Logo"></div>
+  <header id="site-header" aria-label="Primary">
+    <div class="header-inner">
+      <nav class="header-nav" aria-label="Primary">
+        <a href="#home" data-nav="home">HOME</a>
+        <a href="#teams" data-nav="teams">TEAMS</a>
+        <a href="#shop" data-nav="shop">SHOP</a>
+        <a href="#news" data-nav="news">NEWS</a>
+        <a href="#galerie">GALERIE</a>
+        <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
+        <div class="icon-group" aria-label="Actions">
+          <a class="icon-btn" href="#cart" aria-label="Shopping cart">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="9" cy="20" r="1.5"></circle>
+              <circle cx="18" cy="20" r="1.5"></circle>
+              <path d="M3 4h2l2.5 12h10l2.2-8H7.2"></path>
+            </svg>
+          </a>
+          <a class="icon-btn" href="account.html" aria-label="Profile">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.2"></circle>
+              <path d="M5 20c1.8-3.6 11.2-3.6 14 0"></path>
+            </svg>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <section id="teams" class="page-section teams-section" aria-label="Teams">
+    <div class="teams-title">UNSERE TEAMS</div>
+    <div class="teams-row" aria-label="Teams images">
+      <div class="team-card">
+        <img src="FORCE.jpg" alt="Team FORCE">
+        <div class="card-overlay">
+          <div class="card-title">Team FORCE</div>
+          <a class="card-btn" href="#">Mehr erfahren</a>
+        </div>
+      </div>
+      <div class="team-card">
+        <img src="Flash Lights.jpeg" alt="Team Flash Lights">
+        <div class="card-overlay">
+          <div class="card-title">Team Flash Lights</div>
+          <a class="card-btn" href="#">Mehr erfahren</a>
+        </div>
+      </div>
+      <div class="team-card">
+        <img src="Shiny Lights.png" alt="Team Shiny Lights">
+        <div class="card-overlay">
+          <div class="card-title">Team Shiny Lights</div>
+          <a class="card-btn" href="#">Mehr erfahren</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="shop" class="page-section shop-section" aria-label="Shop">
+    <div class="shop-grid" aria-label="Shop Kollektionen">
+      <a class="shop-card" href="https://lasers-cheer.com/collections/vereinsshirt" target="_blank" rel="noopener noreferrer" aria-label="LASERS-Shirt beidseitig">
+        <div class="shop-thumb">
+          <img src="https://lasers-cheer.com/cdn/shop/collections/9EnnvHdhjpzFEaKw_16c68338-aba1-4db2-9593-39250392e970.jpg?v=1768579493&width=1500" alt="LASERS-Shirt beidseitig" loading="lazy">
+          <div class="shop-overlay">
+            <div class="shop-name">LASERS-Shirt beidseitig</div>
+            <p class="shop-desc">Hol dir jetzt unser beidseitig bedrucktes LASERS Shirt!</p>
+            <div class="shop-meta">Ab 24,95 EUR · 161 Varianten</div>
+            <div class="shop-cta">Zur Kollektion</div>
+          </div>
+        </div>
+      </a>
+      <a class="shop-card" href="https://lasers-cheer.com/collections/vereinsshirt-einseitig" target="_blank" rel="noopener noreferrer" aria-label="LASERS-Shirt einseitig">
+        <div class="shop-thumb">
+          <img src="https://lasers-cheer.com/cdn/shop/collections/vyKxHnKXoauetKFn_ce68963a-abb5-4367-a58c-c839d9545e87.jpg?v=1768580928&width=1500" alt="LASERS-Shirt einseitig" loading="lazy">
+          <div class="shop-overlay">
+            <div class="shop-name">LASERS-Shirt einseitig</div>
+            <p class="shop-desc">Hol dir jetzt unser einseitig bedrucktes LASERS Shirt!</p>
+            <div class="shop-meta">Ab 19,95 EUR · 161 Varianten</div>
+            <div class="shop-cta">Zur Kollektion</div>
+          </div>
+        </div>
+      </a>
+      <a class="shop-card" href="https://lasers-cheer.com/collections/vereinsshirt-oversized" target="_blank" rel="noopener noreferrer" aria-label="LASERS-Shirt Oversized">
+        <div class="shop-thumb">
+          <img src="https://lasers-cheer.com/cdn/shop/collections/696a53a5c76dd.jpg?v=1768576719&width=1500" alt="LASERS-Shirt Oversized" loading="lazy">
+          <div class="shop-overlay">
+            <div class="shop-name">LASERS-Shirt Oversized</div>
+            <p class="shop-desc">Hol dir jetzt unser oversized LASERS Shirt!</p>
+            <div class="shop-meta">Ab 28,45 EUR · 90 Varianten</div>
+            <div class="shop-cta">Zur Kollektion</div>
+          </div>
+        </div>
+      </a>
+      <a class="shop-card" href="https://lasers-cheer.com/collections/vereinshoodie" target="_blank" rel="noopener noreferrer" aria-label="LASERS-Hoodie">
+        <div class="shop-thumb">
+          <img src="https://lasers-cheer.com/cdn/shop/collections/dtCw2kcr5c3hqZlE.jpg?v=1768584331&width=1500" alt="LASERS-Hoodie" loading="lazy">
+          <div class="shop-overlay">
+            <div class="shop-name">LASERS-Hoodie</div>
+            <p class="shop-desc">Hol dir jetzt unseren superheavy oversized LASERS Hoodie!</p>
+            <div class="shop-meta">Ab 39,95 EUR · 120 Varianten</div>
+            <div class="shop-cta">Zur Kollektion</div>
+          </div>
+        </div>
+      </a>
+      <a class="shop-card" href="https://lasers-cheer.com/collections/vereinssweater" target="_blank" rel="noopener noreferrer" aria-label="LASERS-Sweater">
+        <div class="shop-thumb">
+          <img src="https://lasers-cheer.com/cdn/shop/collections/ZGREeVlzjXvZMi9s_5ac1c378-cb9e-4144-a904-5f4fd40f582c.jpg?v=1768585661&width=1500" alt="LASERS-Sweater" loading="lazy">
+          <div class="shop-overlay">
+            <div class="shop-name">LASERS-Sweater</div>
+            <p class="shop-desc">Hol dir unseren LASERS Sweater für deinen cotumized LASERS Look!</p>
+            <div class="shop-meta">Ab 31,95 EUR · 201 Varianten</div>
+            <div class="shop-cta">Zur Kollektion</div>
+          </div>
+        </div>
+      </a>
+      <a class="shop-card" href="https://lasers-cheer.com/collections/vereinslongsleeve" target="_blank" rel="noopener noreferrer" aria-label="LASERS-Premium Sweater">
+        <div class="shop-thumb">
+          <img src="https://lasers-cheer.com/cdn/shop/collections/4pA7UFY0dNkPlY8d.jpg?v=1768653001&width=1500" alt="LASERS-Premium Sweater" loading="lazy">
+          <div class="shop-overlay">
+            <div class="shop-name">LASERS-Premium Sweater</div>
+            <p class="shop-desc">Hole dir jetzt unseren Premium Sweater für deinen cotumized LASERS Look!</p>
+            <div class="shop-meta">Ab 43,95 EUR · 135 Varianten</div>
+            <div class="shop-cta">Zur Kollektion</div>
+          </div>
+        </div>
+      </a>
+      <div class="shop-center" aria-label="Shop Support Hinweis">
+        <h3 class="shop-center-title">Support für die Vereinskasse</h3>
+        <a class="shop-center-btn" href="https://lasers-cheer.com/pages/shop" target="_blank" rel="noopener noreferrer">Zum Shop</a>
+      </div>
+    </div>
+  </section>
+  <section id="news" class="page-section news-section" aria-label="News">
+    <div class="news-layout">
+      <article class="news-widget" id="news-story-card" aria-live="polite">
+        <div class="news-story-media-wrap">
+          <img class="news-story-image is-visible" id="news-story-image" alt="Instagram Story">
+          <video class="news-story-video" id="news-story-video" controls muted playsinline></video>
+        </div>
+        <p class="news-story-text" id="news-story-text">Story wird geladen...</p>
+        <div class="news-widget-row">
+          <p class="news-story-meta" id="news-story-meta">Quelle: Instagram</p>
+          <a class="news-story-link" id="news-story-link" href="https://www.instagram.com/lasers_wuerzburg/" target="_blank" rel="noopener noreferrer">Auf Instagram ansehen</a>
+        </div>
+      </article>
+      <div class="news-copy">
+        <h2 class="news-copy-title">WAS GIBT ES NEUES BEI DEN LASERS?</h2>
+      </div>
+    </div>
+  </section>
+  <footer class="site-footer" aria-label="Rechtliches und Kontakt">
+    <div class="footer-inner">
+      <div class="footer-brand">LASERS Cheerleading Würzburg</div>
+      <nav class="footer-links" aria-label="Footer Navigation">
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutzerklärung</a>
+        <a href="cookies.html">Cookie-Einstellungen</a>
+        <a href="kontakt.html">Kontakt</a>
+        <a href="https://www.instagram.com/lasers_wuerzburg/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</script>
+<script>
+// Interactive scroll-driven shrink animation (always to top left)
+const overlay = document.getElementById('logo-overlay');
+const img = overlay.querySelector('img');
+const revealBg = document.getElementById('reveal-bg');
+const revealFade = document.getElementById('reveal-fade');
+const fadeCopy = document.getElementById('fade-copy');
+const fadePdf = document.getElementById('fade-pdf');
+const newsSection = document.getElementById('news');
+const teamsSection = document.getElementById('teams');
+const shopSection = document.getElementById('shop');
+const homeLink = document.querySelector('.header-nav a[data-nav="home"]');
+const newsLink = document.querySelector('.header-nav a[data-nav="news"]');
+const teamsLink = document.querySelector('.header-nav a[data-nav="teams"]');
+const shopLink = document.querySelector('.header-nav a[data-nav="shop"]');
+const headerNav = document.querySelector('.header-nav');
+const navLinks = Array.from(document.querySelectorAll('.header-nav a'));
+const navIndicator = document.getElementById('nav-indicator');
+img.style.width = '100vw';
+img.style.height = '100vh';
+img.style.objectFit = 'cover';
+img.style.margin = '0';
+
+let scrollProgress = 0; // 0 = start, 1 = fully shrunk
+const minLogo = 120;
+let headerOffset = 0;
+let maxHeight = window.innerHeight;
+let maxLogo = window.innerHeight;
+let fadeMax = window.innerHeight;
+let fadeTop = 0;
+let fadeCopyStop = 0;
+let fadeCopyBaseTop = 0;
+let fadePdfBaseTop = 0;
+const scrollNeeded = 600; // px of scroll needed for full shrink
+const navStartX = 0;
+const navStartY = -140;
+let fadeEnabled = false;
+const fadeScrollRange = 800;
+let scrollTicking = false;
+let scrollUnlocked = false;
+let fadeStartY = 0;
+let fadeArmTimer = null;
+let introArmTimer = null;
+let virtualFadeProgress = 0;
+let fadeReadyForUnlock = false;
+let introCompleted = false;
+let homeOverlayVisible = false;
+let introScrollArmed = false;
+let homeLayerInFlow = false;
+let homeSectionTop = 0;
+let homeFinalizeInFlight = false;
+let homeScrollClampActive = false;
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+function setScrollLock(locked) {
+  scrollUnlocked = !locked;
+  const value = locked ? 'hidden' : '';
+  document.documentElement.style.overflow = value;
+  document.body.style.overflow = value;
+  document.documentElement.style.overscrollBehaviorY = locked ? 'none' : '';
+}
+
+function hideHomeOverlay() {
+  revealFade.style.height = '0px';
+  revealFade.style.opacity = '0';
+  fadeCopy.style.opacity = '0';
+  fadeCopy.style.transform = 'translateY(0)';
+  fadePdf.style.opacity = '0';
+  fadePdf.style.transform = 'translateY(0)';
+  fadePdf.style.pointerEvents = 'none';
+  revealBg.style.opacity = '0';
+  revealBg.style.visibility = 'hidden';
+  document.body.classList.remove('home-screen');
+  const root = document.documentElement;
+  root.style.setProperty('--nav-x', '0px');
+  root.style.setProperty('--nav-y', '0px');
+  root.style.setProperty('--nav-opacity', '1');
+  homeOverlayVisible = false;
+}
+
+function showHomeOverlay() {
+  if (homeLayerInFlow) return;
+  updateFade(1);
+  revealBg.style.visibility = 'visible';
+  revealBg.style.opacity = '1';
+  homeOverlayVisible = true;
+}
+
+function enforceHomeEndState() {
+  // Canonical final Home: black background with text/button, no photo layer visible.
+  updateFade(1);
+  revealBg.style.visibility = 'hidden';
+  revealBg.style.opacity = '0';
+  revealFade.style.background = 'rgb(0,0,0)';
+  revealFade.style.opacity = '1';
+  revealFade.style.height = fadeMax + 'px';
+  fadeCopy.style.opacity = '1';
+  fadePdf.style.opacity = '1';
+  fadePdf.style.pointerEvents = 'auto';
+  homeOverlayVisible = true;
+}
+function resetHomeLayerToFixed() {
+  const reset = (el) => {
+    el.style.position = '';
+    el.style.top = '';
+    el.style.left = '';
+    el.style.width = '';
+    el.style.height = '';
+    el.style.bottom = '';
+    el.style.transform = '';
+  };
+  reset(revealBg);
+  reset(revealFade);
+  reset(fadeCopy);
+  reset(fadePdf);
+  revealBg.style.visibility = 'hidden';
+  revealBg.style.opacity = '0';
+  revealFade.style.height = '0px';
+  revealFade.style.opacity = '0';
+  fadeCopy.style.opacity = '0';
+  fadePdf.style.opacity = '0';
+  fadePdf.style.pointerEvents = 'none';
+  homeOverlayVisible = false;
+  homeLayerInFlow = false;
+  homeSectionTop = 0;
+  homeScrollClampActive = false;
+}
+
+function moveHomeLayerToFlow() {
+  if (homeLayerInFlow) return;
+  const pin = (el) => {
+    const rect = el.getBoundingClientRect();
+    if (el === revealFade) {
+      homeSectionTop = rect.top + window.scrollY;
+    }
+    el.style.position = 'absolute';
+    el.style.top = `${rect.top + window.scrollY}px`;
+    el.style.left = `${rect.left}px`;
+    el.style.width = `${rect.width}px`;
+    el.style.height = `${rect.height}px`;
+    el.style.bottom = 'auto';
+    el.style.transform = 'none';
+  };
+  pin(revealFade);
+  pin(fadeCopy);
+  pin(fadePdf);
+  revealBg.style.visibility = 'hidden';
+  revealBg.style.opacity = '0';
+  fadePdf.style.pointerEvents = 'auto';
+  homeLayerInFlow = true;
+}
+
+function finalizeFadeStageAndUnlock() {
+  if (homeFinalizeInFlight) return;
+  homeFinalizeInFlight = true;
+  // Draw a full fade frame first, then finalize on the next frame to avoid visual snapping.
+  virtualFadeProgress = 1;
+  updateFade(1);
+  revealBg.style.visibility = 'visible';
+  revealBg.style.opacity = '1';
+  requestAnimationFrame(() => {
+    enforceHomeEndState();
+    fadeEnabled = false;
+    fadeReadyForUnlock = false;
+    introCompleted = true;
+    document.body.style.background = '#000';
+    moveHomeLayerToFlow();
+    setScrollLock(false);
+
+    // Keep current viewport position to avoid a visible snap at fade end.
+    const canonicalTop = Math.max(0, Math.round(window.scrollY));
+    homeSectionTop = canonicalTop;
+    homeScrollClampActive = true;
+
+    requestAnimationFrame(() => {
+      homeFinalizeInFlight = false;
+    });
+  });
+}
+
+function activateHomeSectionDirect() {
+  const overlayEl = document.getElementById('logo-overlay');
+  if (introArmTimer) {
+    clearTimeout(introArmTimer);
+    introArmTimer = null;
+  }
+  if (fadeArmTimer) {
+    clearTimeout(fadeArmTimer);
+    fadeArmTimer = null;
+  }
+  resetHomeLayerToFixed();
+  scrollProgress = 1;
+  virtualFadeProgress = 1;
+  fadeEnabled = false;
+  fadeReadyForUnlock = false;
+  introCompleted = true;
+  introScrollArmed = false;
+  homeFinalizeInFlight = false;
+  homeOverlayVisible = true;
+  document.body.style.background = '#000';
+  overlayEl.style.opacity = 1;
+  recalcLayout();
+  updateShrink(1);
+  enforceHomeEndState();
+  moveHomeLayerToFlow();
+  setScrollLock(false);
+  const canonicalTop = Math.max(0, Math.round(homeSectionTop));
+  homeSectionTop = canonicalTop;
+  homeScrollClampActive = true;
+  window.scrollTo({ top: canonicalTop, behavior: 'auto' });
+  history.replaceState(null, '', '#home');
+  updateActiveNavByScrollPosition();
+}
+function advanceIntroBy(deltaY) {
+  if (deltaY <= 0) return;
+  if (homeFinalizeInFlight) return;
+  const stepDelta = Math.min(deltaY, 70);
+
+  if (scrollProgress < 1) {
+    scrollProgress += stepDelta / scrollNeeded;
+    updateShrink(scrollProgress);
+    return;
+  }
+
+  if (!fadeEnabled) {
+    enableFadeScroll();
+    virtualFadeProgress = 0;
+  }
+
+  virtualFadeProgress = Math.max(0, Math.min(1, virtualFadeProgress + (stepDelta / fadeScrollRange)));
+  updateFade(virtualFadeProgress);
+  revealBg.style.visibility = 'visible';
+  revealBg.style.opacity = '1';
+
+  if (virtualFadeProgress >= 1) {
+    fadeReadyForUnlock = true;
+    homeOverlayVisible = true;
+    finalizeFadeStageAndUnlock();
+  }
+}
+function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+function readHeaderOffset() {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--header-offset').trim();
+  const val = parseFloat(raw);
+  return Number.isFinite(val) ? val : 0;
+}
+function readHeaderHeight() {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--header-height').trim();
+  const val = parseFloat(raw);
+  return Number.isFinite(val) ? val : 0;
+}
+function recalcLayout() {
+  headerOffset = readHeaderOffset();
+  maxHeight = Math.max(0, window.innerHeight - headerOffset);
+  maxLogo = maxHeight;
+  overlay.style.top = headerOffset + 'px';
+  revealBg.style.top = headerOffset + 'px';
+  revealBg.style.height = maxHeight + 'px';
+  const headerH = readHeaderHeight();
+  fadeTop = headerOffset + headerH;
+  fadeMax = Math.max(0, maxHeight - headerH);
+  revealFade.style.height = '0px';
+  const rect = fadeCopy.getBoundingClientRect();
+  fadeCopyBaseTop = rect.top;
+  const rectPdf = fadePdf.getBoundingClientRect();
+  fadePdfBaseTop = rectPdf.top;
+}
+
+function updateFade(progress) {
+  const p = Math.max(0, Math.min(1, progress));
+  const h = p * fadeMax;
+  const topAlpha = Math.max(0, Math.min(1, (p - 0.5) * 2));
+  revealFade.style.height = h + 'px';
+  revealFade.style.opacity = p;
+  revealFade.style.background = p >= 0.999
+    ? 'rgb(0,0,0)'
+    : `linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 60%, rgba(0,0,0,${topAlpha}) 100%)`;
+  if (p >= 1) {
+    document.body.classList.add('home-screen');
+  } else {
+    document.body.classList.remove('home-screen');
+  }
+  const eased = easeOutCubic(p);
+  const targetTop = fadeTop + (fadeMax / 2) - (fadeCopy.getBoundingClientRect().height / 2);
+  const delta = targetTop - fadeCopyBaseTop;
+  const y = delta * eased;
+  fadeCopy.style.transform = `translateY(${y}px)`;
+  fadeCopy.style.opacity = p;
+  const targetTopPdf = fadeTop + (fadeMax / 2) - (fadePdf.getBoundingClientRect().height / 2);
+  const deltaPdf = targetTopPdf - fadePdfBaseTop;
+  const yPdf = deltaPdf * eased;
+  fadePdf.style.transform = `translateY(${yPdf}px)`;
+  fadePdf.style.opacity = p;
+  fadePdf.style.pointerEvents = p > 0.05 ? 'auto' : 'none';
+  const root = document.documentElement;
+  root.style.setProperty('--nav-x', `0px`);
+  root.style.setProperty('--nav-y', `0px`);
+  root.style.setProperty('--nav-opacity', `${p}`);
+}
+
+function enableFadeScroll() {
+  if (fadeEnabled) return;
+  fadeEnabled = true;
+  // Re-read element anchor positions right when fade-scroll starts.
+  recalcLayout();
+  fadeStartY = window.scrollY;
+  updateFade(0);
+}
+
+function moveNavIndicator(link) {
+  if (!navIndicator || !headerNav || !link) return;
+  const navRect = headerNav.getBoundingClientRect();
+  const linkRect = link.getBoundingClientRect();
+  const x = (linkRect.left - navRect.left) + (linkRect.width / 2) - (navIndicator.offsetWidth / 2);
+  navIndicator.style.transform = `translateX(${x}px)`;
+  navIndicator.style.opacity = '1';
+}
+
+function setActiveNav(link) {
+  if (!link) return;
+  if (link.getAttribute('aria-current') === 'page') return;
+  navLinks.forEach(l => l.removeAttribute('aria-current'));
+  link.setAttribute('aria-current', 'page');
+  moveNavIndicator(link);
+}
+
+function updateActiveNavByScrollPosition() {
+  if (!homeLink || !teamsSection) return;
+  const homeTop = Math.max(0, Math.round(homeSectionTop));
+  const teamsTop = Math.max(0, Math.round(teamsSection.offsetTop));
+  const shopTop = shopSection ? Math.max(0, Math.round(shopSection.offsetTop)) : Number.POSITIVE_INFINITY;
+  const newsTop = newsSection ? Math.max(0, Math.round(newsSection.offsetTop)) : Number.POSITIVE_INFINITY;
+  const teamsTriggerY = homeTop + Math.max(120, (teamsTop - homeTop) * 0.5);
+  const shopTriggerY = teamsTop + Math.max(120, (shopTop - teamsTop) * 0.5);
+  const newsTriggerY = shopTop + Math.max(120, (newsTop - shopTop) * 0.5);
+  if (newsLink && window.scrollY >= newsTriggerY) {
+    setActiveNav(newsLink);
+  } else if (shopLink && window.scrollY >= shopTriggerY) {
+    setActiveNav(shopLink);
+  } else if (teamsLink && window.scrollY >= teamsTriggerY) {
+    setActiveNav(teamsLink);
+  } else {
+    setActiveNav(homeLink);
+  }
+}
+
+function scrollToHomeScreen() {
+  if (!fadeEnabled) {
+    enableFadeScroll();
+  }
+  const targetY = fadeStartY + fadeScrollRange;
+  window.scrollTo({ top: targetY, behavior: 'smooth' });
+}
+
+function handleScroll() {
+  if (!scrollUnlocked) return;
+  if (!introCompleted) return;
+  if (homeScrollClampActive && homeLayerInFlow) {
+    const minTop = Math.max(0, Math.round(homeSectionTop));
+    if (window.scrollY < minTop) {
+      window.scrollTo({ top: minTop, behavior: 'auto' });
+      return;
+    }
+  }
+  updateActiveNavByScrollPosition();
+}
+
+function updateShrink(progress) {
+  progress = Math.max(0, Math.min(1, progress));
+  // Animate logo size
+  const logoH = Math.min(maxHeight, lerp(maxLogo, minLogo, progress));
+  img.style.height = logoH + 'px';
+  img.style.width = 'auto';
+  img.style.objectFit = progress < 1 ? 'cover' : 'contain';
+  const root = document.documentElement;
+  // Animate overlay height (black shrinks from bottom to top)
+  const overlayH = lerp(maxHeight, logoH, progress);
+  overlay.style.height = overlayH + 'px';
+  root.style.setProperty('--header-height', `${logoH}px`);
+  // Move logo from centered to top-left as it shrinks
+  const overlayW = overlay.getBoundingClientRect().width || window.innerWidth;
+  const ratio = (img.naturalWidth && img.naturalHeight) ? (img.naturalWidth / img.naturalHeight) : 1;
+  const logoW = ratio * logoH;
+  const targetX = -Math.max(0, (overlayW - logoW) / 2);
+  const targetY = -Math.max(0, (overlayH - logoH) / 2);
+  const moveX = lerp(0, targetX, progress);
+  const moveY = lerp(0, targetY, progress);
+  img.style.transform = `translate(${moveX}px, ${moveY}px)`;
+  root.style.setProperty('--logo-w', `${logoW}px`);
+  root.style.setProperty('--logo-h', `${logoH}px`);
+  if (progress < 1) {
+    if (fadeArmTimer) {
+      clearTimeout(fadeArmTimer);
+      fadeArmTimer = null;
+    }
+    root.style.setProperty('--nav-x', `${navStartX}px`);
+    root.style.setProperty('--nav-y', `${navStartY}px`);
+    root.style.setProperty('--nav-opacity', `0`);
+  } else {
+    if (!fadeEnabled && !fadeArmTimer) {
+      fadeArmTimer = setTimeout(() => {
+        enableFadeScroll();
+        fadeArmTimer = null;
+      }, 500);
+    }
+  }
+}
+
+window.addEventListener('wheel', function(e) {
+  if (!introCompleted && e.deltaY < 0) {
+    e.preventDefault();
+    return;
+  }
+
+  if (homeScrollClampActive && introCompleted && homeLayerInFlow && e.deltaY < 0) {
+    const minTop = Math.max(0, Math.round(homeSectionTop));
+    if (window.scrollY <= minTop + 1) {
+      e.preventDefault();
+      if (window.scrollY !== minTop) {
+        window.scrollTo({ top: minTop, behavior: 'auto' });
+      }
+      return;
+    }
+  }
+
+  if (!scrollUnlocked) {
+    e.preventDefault();
+    if (!introScrollArmed) {
+      return;
+    }
+    if (e.deltaY <= 0) {
+      return;
+    }
+    advanceIntroBy(e.deltaY);
+    return;
+  }
+}, { passive: false });
+
+window.addEventListener('keydown', function(e) {
+  if (!introCompleted && (e.key === 'ArrowUp' || e.key === 'PageUp')) {
+    e.preventDefault();
+    return;
+  }
+
+  if (homeScrollClampActive && introCompleted && homeLayerInFlow && (e.key === 'ArrowUp' || e.key === 'PageUp')) {
+    const minTop = Math.max(0, Math.round(homeSectionTop));
+    if (window.scrollY <= minTop + 1) {
+      e.preventDefault();
+      if (window.scrollY !== minTop) {
+        window.scrollTo({ top: minTop, behavior: 'auto' });
+      }
+      return;
+    }
+  }
+
+  if (e.key !== 'ArrowDown' && e.key !== 'PageDown') return;
+  if (!scrollUnlocked) {
+    e.preventDefault();
+    if (!introScrollArmed) {
+      return;
+    }
+    advanceIntroBy(40);
+  }
+});
+window.addEventListener('touchmove', function(e) {
+  if (!scrollUnlocked) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+window.addEventListener('scroll', handleScroll, { passive: true });
+window.addEventListener('resize', function() {
+  recalcLayout();
+  updateShrink(scrollProgress);
+  handleScroll();
+  const current = navLinks.find(l => l.getAttribute('aria-current') === 'page') || navLinks[0];
+  moveNavIndicator(current);
+});
+img.addEventListener('load', function() {
+  updateShrink(scrollProgress);
+});
+
+// Prevent any automatic shrinking: only scroll controls the progress
+// Remove any code that triggers shrinking or overlay changes automatically
+// Diagonal animation logic and background color switching
+document.addEventListener('DOMContentLoaded', function() {
+  const skipToHomeSection = location.hash === '#home-section';
+  if (introArmTimer) {
+    clearTimeout(introArmTimer);
+    introArmTimer = null;
+  }
+  resetHomeLayerToFixed();
+  introScrollArmed = false;
+  setScrollLock(true);
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+  if (!skipToHomeSection) {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  if (!skipToHomeSection && location.hash !== '#home') {
+    history.replaceState(null, '', '#home');
+  }
+  recalcLayout();
+  updateShrink(scrollProgress);
+  if (navLinks.length) {
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        setActiveNav(link);
+      });
+    });
+    setActiveNav(navLinks[0]);
+    requestAnimationFrame(() => moveNavIndicator(navLinks.find(l => l.getAttribute('aria-current') === 'page') || navLinks[0]));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        const current = navLinks.find(l => l.getAttribute('aria-current') === 'page') || navLinks[0];
+        moveNavIndicator(current);
+      });
+    }
+  }
+  if (homeLink) {
+    homeLink.addEventListener('click', function(e) {
+      e.preventDefault();
+      if (!introCompleted) {
+        history.replaceState(null, '', '#home');
+        return;
+      }
+      const targetY = Math.max(0, Math.round(homeSectionTop));
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      setActiveNav(homeLink);
+      history.replaceState(null, '', '#home');
+    });
+  }
+
+  if (teamsLink) {
+    teamsLink.addEventListener('click', function(e) {
+      e.preventDefault();
+      const targetY = Math.max(0, Math.round(teamsSection ? teamsSection.offsetTop : window.innerHeight));
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      setActiveNav(teamsLink);
+      history.replaceState(null, '', '#teams');
+    });
+  }
+  if (newsLink) {
+    newsLink.addEventListener('click', function(e) {
+      e.preventDefault();
+      const targetY = Math.max(0, Math.round(newsSection ? newsSection.offsetTop : window.innerHeight));
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      setActiveNav(newsLink);
+      history.replaceState(null, '', '#news');
+    });
+  }
+  if (shopLink) {
+    shopLink.addEventListener('click', function(e) {
+      e.preventDefault();
+      const targetY = Math.max(0, Math.round(shopSection ? shopSection.offsetTop : window.innerHeight));
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      setActiveNav(shopLink);
+      history.replaceState(null, '', '#shop');
+    });
+  }
+  async function loadInstagramStory() {
+    const imageEl = document.getElementById('news-story-image');
+    const videoEl = document.getElementById('news-story-video');
+    const textEl = document.getElementById('news-story-text');
+    const metaEl = document.getElementById('news-story-meta');
+    const linkEl = document.getElementById('news-story-link');
+    if (!imageEl || !videoEl || !textEl || !metaEl || !linkEl) return;
+
+    const profileUrl = 'https://www.instagram.com/lasers_wuerzburg/';
+    const applyFallback = (message) => {
+      imageEl.classList.remove('is-visible');
+      videoEl.classList.remove('is-visible');
+      videoEl.removeAttribute('src');
+      textEl.textContent = message;
+      metaEl.textContent = 'Quelle: Instagram Profil';
+      linkEl.href = profileUrl;
+      linkEl.textContent = 'Zum Profil';
+    };
+
+    try {
+      const response = await fetch('/api/instagram/story');
+      if (!response.ok) {
+        applyFallback('Gerade ist keine Story aktiv oder die Verbindung ist noch nicht eingerichtet.');
+        return;
+      }
+      const payload = await response.json();
+      if (!payload || !payload.ok || !payload.story || !payload.story.media_url) {
+        applyFallback('Gerade ist keine Story aktiv oder die Verbindung ist noch nicht eingerichtet.');
+        return;
+      }
+      const story = payload.story;
+      const mediaType = String(story.media_type || '').toUpperCase();
+      const permalink = story.permalink || profileUrl;
+      const caption = story.caption ? String(story.caption).trim() : '';
+      textEl.textContent = caption || 'Direkt aus Instagram geladen.';
+      metaEl.textContent = story.timestamp ? `Quelle: Instagram · ${new Date(story.timestamp).toLocaleString('de-DE')}` : 'Quelle: Instagram';
+      linkEl.href = permalink;
+      linkEl.textContent = 'Auf Instagram ansehen';
+
+      if (mediaType === 'VIDEO') {
+        imageEl.classList.remove('is-visible');
+        videoEl.src = story.media_url;
+        videoEl.classList.add('is-visible');
+      } else {
+        videoEl.classList.remove('is-visible');
+        videoEl.removeAttribute('src');
+        imageEl.src = story.media_url;
+        imageEl.classList.add('is-visible');
+      }
+    } catch (err) {
+      applyFallback('Story konnte nicht geladen werden. Bitte später erneut prüfen.');
+    }
+  }
+  loadInstagramStory();
+  setInterval(loadInstagramStory, 120000);
+  const allLines = Array.from(document.querySelectorAll('.line'));
+  const minDiag = 0;
+  const maxDiag = 6;
+  let diag = minDiag;
+  let bgInterval = null;
+  let bgStep = 0;
+  const galerieImages = [
+    'Galerie/698FF3FC-E8F8-4B46-A9F3-D9FC2BA0B85E_1_201_a.webp',
+    'Galerie/Bactuck Basket.jpg',
+    'Galerie/Cupie.jpg',
+    'Galerie/F5EDB322-0F1A-4B27-AE40-1F1F9F3ABAA4_1_201_a.webp',
+    'Galerie/Gesunheitstag.jpg',
+    'Galerie/LASERS x Swisslife.jpg',
+    'Galerie/Laura Schleife.jpg',
+    'Galerie/Lib DD.JPG',
+    'Galerie/PATRIOTS x LASERS.jpg',
+    'Galerie/Stadtfest Team.JPG'
+  ];
+  function startBgSwitch() {
+    bgStep = 0;
+    document.body.style.background = `url('${galerieImages[0]}') center/cover no-repeat`;
+    bgInterval = setInterval(() => {
+      bgStep++;
+      document.body.style.background = `url('${galerieImages[bgStep % galerieImages.length]}') center/cover no-repeat`;
+    }, 350);
+  }
+  function stopBgSwitch() {
+    clearInterval(bgInterval);
+    document.body.style.background = '#8f0505';
+  }
+  function revealDiagonal() {
+    if (diag === minDiag) startBgSwitch();
+    allLines.forEach(el => {
+      if (+el.dataset.diag === diag) {
+        el.classList.add('visible');
+      }
+    });
+    diag++;
+    if (diag <= maxDiag) {
+      setTimeout(revealDiagonal, 750);
+    } else {
+      // After last diagonal, wait 0.75s, then float columns towards each other
+      setTimeout(() => {
+        const leftCol = document.querySelector('.col.left');
+        const rightCol = document.querySelector('.col.right');
+        const leftRect = leftCol.getBoundingClientRect();
+        const rightRect = rightCol.getBoundingClientRect();
+        const gap = rightRect.right - leftRect.right;
+        const leftDx = gap / 2;
+        const rightDx = -gap / 2;
+        const root = document.documentElement;
+        root.style.setProperty('--float-left-x', `${leftDx}px`);
+        root.style.setProperty('--float-right-x', `${rightDx}px`);
+        leftCol.classList.add('float-left');
+        rightCol.classList.add('float-right');
+        // End background switching after float animation (1.2s duration)
+        setTimeout(stopBgSwitch, 1200);
+        // Hold still for 0.5s, then grow all letters rapidly
+        setTimeout(() => {
+          document.querySelectorAll('.line').forEach(el => {
+            el.classList.add('grow');
+          });
+          setTimeout(() => {
+            const overlayEl = document.getElementById('logo-overlay');
+            overlayEl.style.opacity = 1;
+            revealBg.style.visibility = 'visible';
+            revealBg.style.opacity = 1;
+            resetHomeLayerToFixed();
+            setScrollLock(true);
+            introScrollArmed = false;
+            introCompleted = false;
+            homeOverlayVisible = false;
+            scrollProgress = 0;
+            virtualFadeProgress = 0;
+            fadeReadyForUnlock = false;
+            if (introArmTimer) {
+              clearTimeout(introArmTimer);
+            }
+            introArmTimer = setTimeout(() => {
+              introScrollArmed = true;
+              introArmTimer = null;
+            }, 500);
+            // Ensure base positions are deterministic before the user can scroll.
+            recalcLayout();
+            updateShrink(scrollProgress);
+          }, 1000);
+        }, 1200); // show logo 1s after inward movement
+      }, 750);
+    }
+  }
+  if (skipToHomeSection) {
+    activateHomeSectionDirect();
+    return;
+  }
+  revealDiagonal();
+});
+</script>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

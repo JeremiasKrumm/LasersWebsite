@@ -1,0 +1,91 @@
+﻿<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kontakt - LASERS</title>
+  <style>
+    :root { --red:#8f0505; }
+    html,body{margin:0;background:#000;color:#fff;font-family:Montserrat,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 56px}
+    h1{margin:0 0 20px;font-size:clamp(28px,4vw,52px);text-transform:uppercase;letter-spacing:.02em}
+    h2{margin:0 0 12px;font-size:clamp(16px,1.5vw,22px);text-transform:uppercase;letter-spacing:.06em}
+    p{line-height:1.6;color:rgba(255,255,255,.92)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:20px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px;border:0;cursor:pointer}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+    label{font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+    input,textarea{background:#0f0f0f;border:1px solid rgba(255,255,255,.2);border-radius:10px;color:#fff;padding:10px 12px;font:inherit}
+    textarea{min-height:140px;resize:vertical}
+    .status{margin-top:10px;font-size:13px;color:rgba(255,255,255,.85)}
+    a{color:#fff}
+    @media (max-width:880px){ .grid{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="btn" href="index.html#home-section">Zurück zur Startseite</a>
+    <h1>Kontakt</h1>
+    <div class="grid">
+      <section class="card" aria-label="Kontaktinformationen">
+        <h2>Kontaktinformationen</h2>
+        <p>Nicole Krumm</p>
+        <p>Telefon: <a href="tel:+4917680646134">0176 80646134</a><br>E-Mail: <a href="mailto:lasers.cheer@gmail.com">lasers.cheer@gmail.com</a></p>
+        <p>Instagram: <a href="https://www.instagram.com/lasers_wuerzburg/" target="_blank" rel="noopener noreferrer">@lasers_wuerzburg</a></p>
+      </section>
+      <section class="card" aria-label="Kontaktformular">
+        <h2>Kontaktformular</h2>
+        <form id="contact-form">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" required>
+          </div>
+          <div class="field">
+            <label for="email">E-Mail</label>
+            <input id="email" name="email" type="email" required>
+          </div>
+          <div class="field">
+            <label for="message">Nachricht</label>
+            <textarea id="message" name="message" required></textarea>
+          </div>
+          <button class="btn" type="submit">Absenden</button>
+          <div class="status" id="form-status">Bitte alle Felder ausfüllen.</div>
+        </form>
+      </section>
+    </div>
+  </div>
+  <script>
+    const form = document.getElementById('contact-form');
+    const statusEl = document.getElementById('form-status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusEl.textContent = 'Sende...';
+      const payload = {
+        name: form.name.value.trim(),
+        email: form.email.value.trim(),
+        message: form.message.value.trim()
+      };
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          statusEl.textContent = 'Fehler beim Senden. Bitte später erneut versuchen.';
+          return;
+        }
+        form.reset();
+        statusEl.textContent = 'Danke, deine Nachricht wurde gesendet.';
+      } catch (err) {
+        statusEl.textContent = 'Server nicht erreichbar. Bitte später erneut versuchen.';
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+

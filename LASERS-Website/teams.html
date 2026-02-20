@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LASERS — Teams</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --header-offset:0px;
+      --logo-w:0px;
+      --header-height:120px;
+      --nav-x:0px;
+      --nav-y:0px;
+      --nav-opacity:1;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:#000;color:#fff;font-family:Montserrat,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{display:block}
+    #site-header{
+      position:fixed;
+      top:var(--header-offset);
+      left:0;
+      width:100%;
+      height:var(--header-height);
+      z-index:10001;
+      pointer-events:none;
+      display:flex;
+      align-items:center;
+    }
+    .header-inner{
+      width:100%;
+      height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:stretch;
+      padding-right:clamp(16px,4vw,64px);
+      padding-left:calc(var(--logo-w) + clamp(12px,2vw,36px));
+    }
+    .header-nav{
+      display:flex;
+      align-items:center;
+      width:100%;
+      justify-content:space-between;
+      transform:translate(var(--nav-x), var(--nav-y));
+      opacity:var(--nav-opacity);
+      pointer-events:auto;
+      position:relative;
+    }
+    .header-nav a{
+      color:#fff;
+      text-decoration:none;
+      font-weight:700;
+      letter-spacing:0.18em;
+      text-transform:uppercase;
+      font-size:clamp(14px,1.2vw,20px);
+      position:relative;
+    }
+    .nav-indicator{
+      position:absolute;
+      bottom:-18px;
+      left:0;
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:#fff;
+      transform:translateX(0);
+      transition:transform 0.45s cubic-bezier(.4,0,.2,1), opacity 0.2s linear;
+      opacity:0;
+      pointer-events:none;
+    }
+    .header-nav .icon-btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:36px;
+      height:36px;
+    }
+    .header-nav .icon-group{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .header-nav svg{
+      width:22px;
+      height:22px;
+      stroke:#fff;
+      fill:none;
+      stroke-width:2;
+    }
+    .page{
+      min-height:100vh;
+      padding-top:var(--header-height);
+    }
+    .teams-row{
+      height:calc(100vh - var(--header-height));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:clamp(16px,4vw,56px);
+      padding:0 clamp(16px,6vw,80px);
+    }
+    .teams-row img{
+      max-width:28vw;
+      max-height:60vh;
+      width:auto;
+      height:auto;
+      display:block;
+      object-fit:contain;
+      border-radius:18px;
+    }
+    #logo-static{
+      position:fixed;
+      top:var(--header-offset);
+      left:0;
+      height:var(--header-height);
+      width:auto;
+      z-index:10000;
+      pointer-events:none;
+    }
+  </style>
+</head>
+<body>
+  <img id="logo-static" src="LASERS LOGO.jpg" alt="LASERS Logo">
+  <header id="site-header" aria-label="Primary">
+    <div class="header-inner">
+      <nav class="header-nav" aria-label="Primary">
+        <a href="index.html#home" data-nav="home">HOME</a>
+        <a href="teams.html">TEAMS</a>
+        <a href="index.html#shop">SHOP</a>
+        <a href="index.html#news">NEWS</a>
+        <a href="index.html#galerie">GALERIE</a>
+        <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
+        <div class="icon-group" aria-label="Actions">
+          <a class="icon-btn" href="index.html#cart" aria-label="Shopping cart">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="9" cy="20" r="1.5"></circle>
+              <circle cx="18" cy="20" r="1.5"></circle>
+              <path d="M3 4h2l2.5 12h10l2.2-8H7.2"></path>
+            </svg>
+          </a>
+          <a class="icon-btn" href="index.html#profile" aria-label="Profile">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.2"></circle>
+              <path d="M5 20c1.8-3.6 11.2-3.6 14 0"></path>
+            </svg>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main class="page" role="main" aria-label="Teams">
+    <div class="teams-row" aria-label="Teams images">
+      <img src="FORCE.jpg" alt="Team image 1">
+      <img src="Flash Lights.jpeg" alt="Team image 2">
+      <img src="Shiny Lights.png" alt="Team image 3">
+    </div>
+  </main>
+  <script>
+    const logo = document.getElementById('logo-static');
+    const root = document.documentElement;
+    const headerNav = document.querySelector('.header-nav');
+    const navLinks = Array.from(document.querySelectorAll('.header-nav a'));
+    const navIndicator = document.getElementById('nav-indicator');
+
+    function syncLogoVars() {
+      const headerH = parseFloat(getComputedStyle(root).getPropertyValue('--header-height')) || 120;
+      const ratio = (logo.naturalWidth && logo.naturalHeight) ? (logo.naturalWidth / logo.naturalHeight) : 1;
+      const logoW = ratio * headerH;
+      root.style.setProperty('--logo-w', `${logoW}px`);
+    }
+
+    function moveNavIndicator(link) {
+      if (!navIndicator || !headerNav || !link) return;
+      const navRect = headerNav.getBoundingClientRect();
+      const linkRect = link.getBoundingClientRect();
+      const x = (linkRect.left - navRect.left) + (linkRect.width / 2) - (navIndicator.offsetWidth / 2);
+      navIndicator.style.transform = `translateX(${x}px)`;
+      navIndicator.style.opacity = '1';
+    }
+
+    function setActiveNav(link) {
+      if (!link) return;
+      navLinks.forEach(l => l.removeAttribute('aria-current'));
+      link.setAttribute('aria-current', 'page');
+      moveNavIndicator(link);
+    }
+
+    if (logo.complete) {
+      syncLogoVars();
+    } else {
+      logo.addEventListener('load', syncLogoVars);
+    }
+    window.addEventListener('resize', () => {
+      syncLogoVars();
+      const current = navLinks.find(l => l.getAttribute('aria-current') === 'page') || navLinks[1];
+      moveNavIndicator(current);
+    });
+
+    if (navLinks.length) {
+      navLinks.forEach(link => {
+        link.addEventListener('click', () => setActiveNav(link));
+      });
+      setActiveNav(navLinks[1]);
+      requestAnimationFrame(() => moveNavIndicator(navLinks.find(l => l.getAttribute('aria-current') === 'page') || navLinks[1]));
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          const current = navLinks.find(l => l.getAttribute('aria-current') === 'page') || navLinks[1];
+          moveNavIndicator(current);
+        });
+      }
+    }
+  </script>
+</body>
+</html>

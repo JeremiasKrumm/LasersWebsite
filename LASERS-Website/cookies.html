@@ -1,0 +1,86 @@
+﻿<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cookie-Einstellungen - LASERS</title>
+  <style>
+    :root { --red:#8f0505; }
+    html,body{margin:0;background:#000;color:#fff;font-family:Montserrat,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    .wrap{max-width:860px;margin:0 auto;padding:32px 20px 56px}
+    h1{margin:0 0 20px;font-size:clamp(28px,4vw,52px);text-transform:uppercase;letter-spacing:.02em}
+    p{line-height:1.6;color:rgba(255,255,255,.92)}
+    .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:20px}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+    .row:last-child{border-bottom:0}
+    label{font-weight:700;letter-spacing:.03em;text-transform:uppercase;font-size:13px}
+    input[type="checkbox"]{transform:scale(1.2)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    button,.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:999px;background:var(--red);color:#fff;border:0;text-decoration:none;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px;cursor:pointer}
+    .btn.secondary,button.secondary{background:transparent;border:1px solid rgba(255,255,255,.25)}
+    .status{margin-top:12px;font-size:13px;color:rgba(255,255,255,.86)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="btn secondary" href="index.html#home-section">ZurÃ¼ck zur Startseite</a>
+    <h1>Cookie-Einstellungen</h1>
+    <div class="card">
+      <p>Hier kannst du deine Cookie-PrÃ¤ferenzen speichern. Notwendige Cookies bleiben immer aktiv.</p>
+      <div class="row">
+        <label for="necessary">Notwendige Cookies</label>
+        <input id="necessary" type="checkbox" checked disabled>
+      </div>
+      <div class="row">
+        <label for="analytics">Analyse Cookies</label>
+        <input id="analytics" type="checkbox">
+      </div>
+      <div class="row">
+        <label for="marketing">Marketing Cookies</label>
+        <input id="marketing" type="checkbox">
+      </div>
+      <div class="actions">
+        <button id="save">Auswahl speichern</button>
+        <button id="all" class="secondary">Alle akzeptieren</button>
+      </div>
+      <div class="status" id="status">Noch keine Auswahl gespeichert.</div>
+    </div>
+  </div>
+  <script>
+    const analytics = document.getElementById('analytics');
+    const marketing = document.getElementById('marketing');
+    const statusEl = document.getElementById('status');
+
+    function loadPrefs() {
+      const raw = localStorage.getItem('lasers_cookie_prefs');
+      if (!raw) return;
+      try {
+        const prefs = JSON.parse(raw);
+        analytics.checked = !!prefs.analytics;
+        marketing.checked = !!prefs.marketing;
+        statusEl.textContent = 'Gespeichert: ' + new Date(prefs.savedAt).toLocaleString('de-DE');
+      } catch (e) {}
+    }
+    function savePrefs(all) {
+      if (all) {
+        analytics.checked = true;
+        marketing.checked = true;
+      }
+      const payload = {
+        necessary: true,
+        analytics: analytics.checked,
+        marketing: marketing.checked,
+        savedAt: new Date().toISOString()
+      };
+      localStorage.setItem('lasers_cookie_prefs', JSON.stringify(payload));
+      statusEl.textContent = 'Gespeichert: ' + new Date(payload.savedAt).toLocaleString('de-DE');
+    }
+    document.getElementById('save').addEventListener('click', () => savePrefs(false));
+    document.getElementById('all').addEventListener('click', () => savePrefs(true));
+    loadPrefs();
+  </script>
+</body>
+</html>
+
+
+
